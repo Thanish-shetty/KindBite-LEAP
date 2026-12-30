@@ -30,7 +30,7 @@ async function registerUser(req,res){
         role
     });
 
-     const token=jwt.sign({id:user.id,role:user.role},process.env.JWT_SECRET);
+     const token=jwt.sign({id:user.id,role:user.role},process.env.JWT_SECRET,{expiresIn: '15m'});
 
      //console.log(token);
      res.cookie("token",token);
