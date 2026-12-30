@@ -9,7 +9,7 @@ const router= express.Router();
 
 router.post("/donate",authMiddleware.authDonor,upload.single("img"),donationController.createDonation);
 
-
+router.get("/available",authMiddleware.authVolunteer,donationController.getAllDonationsAvail);
 
 
 module.exports=router;

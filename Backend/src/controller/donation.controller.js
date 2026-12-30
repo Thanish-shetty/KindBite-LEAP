@@ -41,6 +41,16 @@ async function createDonation(req,res){
 
 }
 
+async function getAllDonationsAvail(req,res){
+
+    const Alldonations= await donorModel.find({status:"available"}).limit(10);
+
+    res.status(200).json({
+        msg:"Available donations",
+        Alldonations:Alldonations
+    })
+
+} 
 
 
 
@@ -49,5 +59,4 @@ async function createDonation(req,res){
 
 
 
-
-module.exports={createDonation};
+module.exports={createDonation,getAllDonationsAvail};
