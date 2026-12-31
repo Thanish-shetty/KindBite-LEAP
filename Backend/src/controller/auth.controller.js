@@ -33,7 +33,12 @@ async function registerUser(req,res){
      const token=jwt.sign({id:user.id,role:user.role},process.env.JWT_SECRET,{expiresIn: '15m'});
 
      //console.log(token);
-     res.cookie("token",token);
+     res.cookie("token",token,{
+        httpOnly:true,
+        secure:true,
+        sameSite:"none",
+        maxAge:7*24*60*60*1000
+     });
 
      res.status(201).json({
         msg:"user created successfully..!",
@@ -68,8 +73,13 @@ async function loginUser(req,res){
     const token=jwt.sign({id:user.id,role:user.role},process.env.JWT_SECRET);
 
     //console.log(token);
-    res.cookie("token",token);
-
+    res.cookie("token",token,{
+        httpOnly:true,
+        secure:true,
+        sameSite:"none",
+        maxAge:7*24*60*60*1000
+     });
+     
     res.status(200).json({
         msg:"login successfull",
         user:{
