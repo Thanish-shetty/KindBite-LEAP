@@ -2,6 +2,8 @@ import { createContext, useEffect, useMemo, useState } from "react";
 import { authService } from "../services/authService";
 export const AuthContext = createContext(null);
 const KEY = "kindbright_profile";
+
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
@@ -10,18 +12,21 @@ export function AuthProvider({ children }) {
       return null;
     }
   });
+
   useEffect(() => {
     if (user) localStorage.setItem(KEY, JSON.stringify(user));
     else localStorage.removeItem(KEY);
   }, [user]);
-  const value = useMemo(
-    () => ({
-      user,
+
+
+  const value = useMemo(() => ({user,
+
       async login(credentials) {
         const result = await authService.login(credentials);
         setUser(result.user);
         return result.user;
       },
+
       async register(details) {
         const result = await authService.register(details);
         const u = result.user;
@@ -31,8 +36,10 @@ export function AuthProvider({ children }) {
           email: u.email,
           role: u.role,
         });
+
         return u;
       },
+
       async logout() {
         try {
           await authService.logout();
@@ -41,6 +48,7 @@ export function AuthProvider({ children }) {
         }
       },
     }),
+
     [user],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
