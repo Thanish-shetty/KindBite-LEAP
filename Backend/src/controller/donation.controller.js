@@ -1,6 +1,7 @@
 const { Types } = require('mongoose');
 const donorModel =require('../models/donor.model');
 const {uploadFile}=require('../services/StoreDonations.service')
+const mongoose=require("mongoose")
 
 
 async function createDonation(req,res){
@@ -346,6 +347,178 @@ async function DeliveredDonation(req,res){
 };
 
 
+async function getDonorDashboard(req, res) {
+    try {
+        const donorId = req.donor.id;
+
+        // Total donations created by donor
+        const totalDonations = await donorModel.countDocuments({
+            donor: donorId
+        });
+
+        // Available donations
+        const availableDonations = await donorModel.countDocuments({
+            donor: donorId,
+            status: "available"
+        });
+
+        // Assigned donations
+        const assignedDonations = await donorModel.countDocuments({
+            donor: donorId,
+            status: "assigned"
+        });
+
+        // Collected donations
+        const collectedDonations = await donorModel.countDocuments({
+            donor: donorId,
+            status: "collected"
+        });
+
+        // Delivered donations
+        const deliveredDonations = await donorModel.countDocuments({
+            donor: donorId,
+            status: "delivered"
+        });
+
+        // Cancelled donations
+        const cancelledDonations = await donorModel.countDocuments({
+            donor: donorId,
+            status: "cancelled"
+        });
+
+        // Expired donations
+        const expiredDonations = await donorModel.countDocuments({
+            donor: donorId,
+            status: "expired"
+        });
+
+        // Total quantity donated
+        const quantityResult = await donorModel.aggregate([
+            {
+                $match: {   //before it was donorId(it give 0 as quntity,it can't read string it is from req.donor.id,soo)
+                            //rewrited to objectId
+                    donor: new mongoose.Types.ObjectId(donorId),
+                    status:{
+                        $ne:"cancelled"
+                    }
+                }
+            },
+            {
+                $group: {
+                    _id: null,
+                    totalQuantity: { $sum: "$quantity" }
+                }
+            }
+        ]);
+
+        //console.log(quantityResult);
+        
+
+        res.status(200).json({
+            message: "Donor dashboard statistics fetched successfully",
+
+            statistics: {
+                totalDonations,
+                availableDonations,
+                assignedDonations,
+                collectedDonations,
+                deliveredDonations,
+                cancelledDonations,
+                expiredDonations,
+                totalQuantity: quantityResult[0]?.totalQuantity || 0
+            }
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to fetch donor dashboard statistics",
+            error: error.message
+        });
+    }
+}
+
+
+async function getVolunteerDashboard(req, res) {
+    try {
+        const volunteerId = req.volunteer.id;
+
+        // Total donations claimed by volunteer
+        const totalClaimed = await donorModel.countDocuments({
+            volunteer: volunteerId,
+            status: {
+                $ne: "available"
+            }
+        });
+
+        // Donations waiting for pickup
+        const pendingPickups = await donorModel.countDocuments({
+            volunteer: volunteerId,
+            status: "assigned"
+        });
+
+        // Donations collected but not yet delivered
+        const pendingDeliveries = await donorModel.countDocuments({
+            volunteer: volunteerId,
+            status: "collected"
+        });
+
+        // Successfully delivered donations
+        const deliveredDonations = await donorModel.countDocuments({
+            volunteer: volunteerId,
+            status: "delivered"
+        });
+
+        // Cancelled donations
+        const cancelledDonations = await donorModel.countDocuments({
+            volunteer: volunteerId,
+            status: "cancelled"
+        });
+
+        // Total quantity successfully delivered
+        const quantityResult = await donorModel.aggregate([
+            {
+                $match: {
+                    volunteer: new mongoose.Types.ObjectId(volunteerId),
+                    status: "delivered"
+                }
+            },
+            {
+                $group: {
+                    _id: null,
+                    totalQuantity: {
+                        $sum: "$quantity"
+                    }
+                }
+            }
+        ]);
+
+        const totalQuantity =
+            quantityResult[0]?.totalQuantity || 0;
+
+        res.status(200).json({
+            message: "Volunteer dashboard fetched successfully",
+
+            statistics: {
+                totalClaimed,
+                pendingPickups,
+                pendingDeliveries,
+                deliveredDonations,
+                cancelledDonations,
+                totalQuantity
+            }
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to fetch volunteer dashboard",
+            error: error.message
+        });
+    }
+}
+
+
+
 
 module.exports={createDonation,getAllDonationsAvail,AllMyDonations,getInfoById,
-                UpdateDonationInfo,CancelDonation,ClaimDonation,CollectDonation,DeliveredDonation};
+                UpdateDonationInfo,CancelDonation,ClaimDonation,CollectDonation,DeliveredDonation,
+                getDonorDashboard,getVolunteerDashboard};

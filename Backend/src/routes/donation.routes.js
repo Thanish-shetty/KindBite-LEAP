@@ -25,5 +25,9 @@ router.patch("/:id",authMiddleware.authDonor,donationController.UpdateDonationIn
 
 router.patch("/:id/cancel",authMiddleware.authDonor,donationController.CancelDonation);
 
+router.post("/donorDashboard",authMiddleware.authDonor,donationController.getDonorDashboard);
+
+router.post("/volunteerDashboard",authMiddleware.authVolunteer,donationController.getVolunteerDashboard);
+
 
 module.exports=router;
