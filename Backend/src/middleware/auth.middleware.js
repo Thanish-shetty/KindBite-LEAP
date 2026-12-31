@@ -20,13 +20,12 @@ async function authDonor(req,res,next) {
         }
 
         req.donor=decoded;
-        
-         return res.status(401).json({ msg: "Invalid or expired token" });
 
         next();
     }
     catch(error){
         console.log("auth error:",error);
+        return res.status(401).json({ msg: "Invalid or expired token" });
     }
     
 }
@@ -53,11 +52,11 @@ async function authVolunteer(req,res,next) {
 
         req.volunteer=decoded;
         
-        return res.status(401).json({ msg: "Invalid or expired token" });
         next();
     }
     catch(error){
         console.log("auth error:",error);
+        return res.status(401).json({ msg: "Invalid or expired token" });
     }
 
    
