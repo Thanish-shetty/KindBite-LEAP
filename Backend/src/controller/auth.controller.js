@@ -67,7 +67,7 @@ async function loginUser(req,res){
     //token creation
     const token=jwt.sign({id:user.id,role:user.role},process.env.JWT_SECRET);
 
-    console.log(token);
+    //console.log(token);
     res.cookie("token",token);
 
     res.status(200).json({
